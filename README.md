@@ -7,7 +7,7 @@ the page with a simulated radio around it.
 - `docs/` is the site. GitHub serves it as it is, with no build step.
 - `docs/nanobbs.wasm` and `docs/get/` are built by meshbbs-nano: its README says
   how, and every release has them.
-- `node --test test/` runs the demo without a browser and checks the links.
+- `node --test 'test/*.test.mjs'` runs the demo without a browser and checks the links.
 
 ## License
 
