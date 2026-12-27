@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>MeshBBS: bulletin boards for MeshCore radios</title>
+<meta name="description" content="Rooms and private mail for your town, over LoRa radio. Runs inside the radio, or on a Pi Zero with 3 MB of memory. Try it in your browser.">
+<link rel="preload" href="font/head.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="demo.js"></script>
+</head>
+<body>
+<header class="top">
+  <a class="mark" href="#top">MeshBBS</a>
+  <nav aria-label="Main">
+    <a href="#try">Try it</a>
+    <a href="#light">On a Pi</a>
+    <a href="#sizes">Compare</a>
+    <a href="#install">Install</a>
+    <a href="#commands">Commands</a>
+    <a href="https://github.com/meshbbs">Source</a>
+  </nav>
+</header>
+
+<main id="top">
+<section class="hero">
+  <div class="pitch">
+    <h1>A bulletin board for MeshCore radios, in 24 KB</h1>
+    <p>Rooms and private mail for your town, sent over LoRa radio. It never needs the internet or a phone network. People use it by messaging it from the MeshCore app they already have.</p>
+    <p>It runs inside the radio itself, or on a Raspberry Pi Zero that hardly notices.</p>
+    <p><a class="button" href="#try">Try it here</a> <a class="plain" href="#install">Install it</a></p>
+  </div>
+  <figure class="bytes">
+    <canvas id="bytes" width="208" height="113" role="img" aria-label="A picture of the whole program, with one dot for every byte"></canvas>
+    <figcaption id="caption">This is all of NanoBBS for Linux. Each dot is one byte, and the orange ones are its words. Point at them, or touch them, to read.</figcaption>
+  </figure>
+</section>
+
+<section class="light" id="light">
+  <h2>A Pi Zero hardly notices it</h2>
+  <svg viewBox="0 0 64 8" role="img" aria-label="512 squares, one for each megabyte of a Pi Zero’s memory. Three are filled: that is MicroBBS.">
+    <defs><pattern id="mb" width="1" height="1" patternUnits="userSpaceOnUse"><rect x=".07" y=".07" width=".86" height=".86"/></pattern></defs>
+    <rect class="all" width="64" height="8" fill="url(#mb)"/>
+    <g class="ours"><rect x=".07" y=".07" width=".86" height=".86"/><rect x="1.07" y=".07" width=".86" height=".86"/><rect x="2.07" y=".07" width=".86" height=".86"/></g>
+  </svg>
+  <p class="key">Each square is 1 MB of a Raspberry Pi Zero’s memory. The three orange ones are MicroBBS: rooms, mail, search, backups and network statistics together.</p>
+  <dl class="numbers">
+    <div><dt>Memory</dt><dd>3 MB of 512</dd></div>
+    <div><dt>Processor, when nobody is writing</dt><dd>About 0.2% busy</dd></div>
+    <div><dt>To install</dt><dd>One 2.4 MB file</dd></div>
+  </dl>
+  <p>So an old Pi from a drawer is enough, and it can keep doing its other jobs. Nothing else has to be installed: no Python, no database, no web server.</p>
+  <p class="small">Measured on an emulated first-generation Pi Zero with a simulated radio.</p>
+</section>
+
+<section id="try">
+  <h2>Try it</h2>
+  <p>This is NanoBBS, the same program that runs inside a radio, with a simulated radio around it. Messages take as long as they do on the air. Nothing leaves your browser.</p>
+  <div class="stage" id="stage">
+    <section class="phone" data-who="bob" aria-label="Bob’s phone">
+      <h3>Bob <span>a member</span></h3>
+      <ol class="chat" aria-live="polite"></ol>
+      <div class="chips"></div>
+      <form><input name="text" autocomplete="off" maxlength="140" aria-label="Message from Bob" placeholder="Message the board"><button>Send</button></form>
+      <label class="range"><input type="checkbox"> Out of range</label>
+    </section>
+
+    <section class="board" aria-label="The board">
+      <svg id="map" viewBox="0 0 360 250" aria-hidden="true">
+        <path class="ground" d="M0 172 L62 96 L104 142 L150 82 L214 150 L262 92 L360 176"/>
+        <g data-at="Hill" transform="translate(62 96)"><path d="M-7 0 L0 -26 L7 0 M-4 -11 H4"/><text y="16">Hill</text></g>
+        <g data-at="Tower" transform="translate(150 82)"><path d="M-7 0 L0 -34 L7 0 M-5 -11 H5 M-3 -21 H3"/><text y="16">Tower</text></g>
+        <g data-at="Mill" transform="translate(262 92)"><path d="M-7 0 L0 -26 L7 0 M-4 -11 H4"/><text y="16">Mill</text></g>
+        <g data-at="bob" transform="translate(28 212)"><rect x="-7" y="-13" width="14" height="24" rx="2"/><text y="26">Bob</text></g>
+        <g data-at="board" transform="translate(180 208)"><rect x="-22" y="-10" width="44" height="22" rx="2"/><path d="M14 -10 V-30"/><text y="30">Board</text></g>
+        <g data-at="alice" transform="translate(332 212)"><rect x="-7" y="-13" width="14" height="24" rx="2"/><text y="26">Alice</text></g>
+        <g id="waves"></g>
+      </svg>
+      <dl class="facts">
+        <div><dt>On air in the last hour</dt><dd id="used">0 s of 180 s</dd></div>
+        <div><dt>Memory for everything</dt><dd id="memory"></dd></div>
+        <div><dt>Saved on disk</dt><dd id="disk"></dd></div>
+      </dl>
+      <p class="controls"><button id="power" type="button">Cut the power</button> <button id="again" type="button" class="quiet">Start over</button></p>
+      <h3>On the air</h3>
+      <ol id="traffic"><li class="none">Silence. The board only transmits when someone writes to it.</li></ol>
+    </section>
+
+    <section class="phone" data-who="alice" aria-label="Alice’s phone">
+      <h3>Alice <span>the sysop</span></h3>
+      <ol class="chat" aria-live="polite"></ol>
+      <div class="chips"></div>
+      <form><input name="text" autocomplete="off" maxlength="140" aria-label="Message from Alice" placeholder="Message the board"><button>Send</button></form>
+      <label class="range"><input type="checkbox"> Out of range</label>
+    </section>
+  </div>
+  <p id="broken" hidden>The demo needs WebAssembly, and this browser has it switched off. Everything else on this page still works.</p>
+</section>
+
+<section class="ways" id="sizes">
+  <h2>Three sizes</h2>
+  <p>They all work the same way over the radio. Pick by what you want to run it on.</p>
+  <div class="scroll"><table>
+    <thead><tr><td></td><th scope="col">NanoBBS</th><th scope="col">MicroBBS</th><th scope="col">MiniBBS, planned</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Made for</th><td>The radio itself (ESP32), with no computer</td><td>Any Raspberry Pi, from the first Zero on</td><td>A faster Pi or any other computer</td></tr>
+      <tr><th scope="row">You also need</th><td>Nothing</td><td>A MeshCore radio on USB, Wi-Fi or Bluetooth</td><td>A MeshCore radio on USB, Wi-Fi or Bluetooth</td></tr>
+      <tr><th scope="row">Memory</th><td>131 KB of the radio’s 8 MB of extra memory</td><td>3 MB</td><td>Not known yet</td></tr>
+      <tr><th scope="row">Program size</th><td>1.2 MB together with MeshCore</td><td>2.4 MB</td><td>Not known yet</td></tr>
+      <tr><th scope="row">Rooms, mail, approval, bans</th><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+      <tr><th scope="row">Members and rooms</th><td>250 and 16</td><td>No fixed limit</td><td>No fixed limit</td></tr>
+      <tr><th scope="row">Readable messages</th><td>The latest 8,192</td><td>All of them</td><td>All of them</td></tr>
+      <tr><th scope="row">Network report</th><td>Last 24 hours</td><td>Up to 7 days, with repeater names</td><td>Up to 7 days, with repeater names</td></tr>
+      <tr><th scope="row">Can also be a repeater</th><td>Yes</td><td>No</td><td>No</td></tr>
+      <tr><th scope="row">Connects to the internet</th><td>Never</td><td>Only if you add something that needs it</td><td>Only if you add something that needs it</td></tr>
+      <tr><th scope="row">Commands of your own</th><td>No</td><td>Yes, any small program</td><td>Yes, any small program</td></tr>
+      <tr><th scope="row">Public map of repeaters and links</th><td>No</td><td>Planned, off unless you join</td><td>Planned, off unless you join</td></tr>
+      <tr><th scope="row">Updates without a cable</th><td>Yes, over a Wi-Fi network of its own</td><td>Yes, by replacing one file</td><td>Yes, by replacing one file</td></tr>
+      <tr><th scope="row">Search, blocking, timeouts, guest room</th><td>No</td><td>Yes</td><td>Yes</td></tr>
+      <tr><th scope="row">Languages</th><td>English</td><td>English and Polish</td><td>English and Polish</td></tr>
+      <tr><th scope="row">Automatic backups</th><td>No</td><td>Yes</td><td>Yes</td></tr>
+      <tr><th scope="row">Weather</th><td>No</td><td>Yes, as an example to add</td><td>Yes</td></tr>
+      <tr><th scope="row">Offline Wikipedia, web page</th><td>No</td><td>No</td><td>Yes</td></tr>
+      <tr><th scope="row">Tested so far</th><td>In an ESP32 emulator, with a simulated radio. Not yet on a real board</td><td>On an emulated Pi Zero, with a simulated radio</td><td>Not built yet</td></tr>
+    </tbody>
+  </table></div>
+  <p>NanoBBS keeps its messages in the radio’s own flash memory. It has 4.1 MB there, which is enough for all 8,192, so you don’t need a memory card.</p>
+  <p>NanoBBS also runs on Linux as a single 24 KB file, for <a href="get/nanobbs-linux-arm64">64-bit ARM</a> and <a href="get/nanobbs-linux-armv6">older Pis</a>.</p>
+</section>
+
+<section id="install">
+  <h2>Install</h2>
+
+  <p>The board needs a radio to itself. You write to it from your phone through another MeshCore radio, like everyone else does. A radio talks to one phone or computer at a time, so the two can’t share.</p>
+
+  <h3 id="prepare">First, put the right firmware on the radio</h3>
+  <p>Plug the radio into a computer. What goes on it depends on where the board will live.</p>
+  <h4>For MicroBBS on a Pi</h4>
+  <p>The radio needs MeshCore’s own firmware. In Chrome or Edge, open <a href="https://flasher.meshcore.io">flasher.meshcore.io</a>, choose your radio and install <b>Companion USB</b>.</p>
+  <h4 id="radio">For NanoBBS, inside the radio</h4>
+  <p>This is for the Seeed XIAO ESP32-S3 with Wio-SX1262 only: on another radio it will not start. It erases everything on the radio first.</p>
+  <ol class="steps">
+    <li><b>Install the flashing tool.</b> It needs Python.
+<pre>pip install esptool</pre></li>
+    <li><b>Choose a firmware.</b> <code>nanobbs-xiao-s3-full.bin</code> is only a board. <code>nanobbs-repeater-xiao-s3-full.bin</code> is a board that also passes on other people’s messages. Use it where a repeater would help: high up, with a good view.</li>
+    <li><b>Download it and write it to the radio.</b>
+<pre>curl -fLO https://github.com/meshbbs/meshbbs-nano/releases/latest/download/nanobbs-xiao-s3-full.bin
+esptool --chip esp32s3 write_flash --erase-all 0x0 nanobbs-xiao-s3-full.bin</pre></li>
+  </ol>
+  <h4 id="dfu">If the radio doesn’t answer</h4>
+  <p>Put it into download mode yourself. The XIAO has two tiny buttons next to the USB port, marked B (boot) and R (reset). Hold B, tap R, then let go of B, and run the command again. Holding B while you plug in the cable does the same. This mode is built into the chip, so a failed attempt can always be repeated.</p>
+
+  <h3 id="setup">Then set the radio up</h3>
+  <ol class="steps">
+    <li><b>Set your region and a name.</b> In Chrome or Edge, open <a href="https://app.meshcore.nz">app.meshcore.nz</a> and connect over USB. Choose the preset your local network uses, and name the radio, for example “Town BBS”.</li>
+    <li><b>Introduce it to your phone.</b> Send an advert from the radio and one from your phone, so each appears in the other’s contacts.</li>
+    <li><b>Make yourself sysop.</b> In the radio’s contacts, mark your phone as a favourite. That is what tells the board who is in charge, so mark nobody else.</li>
+    <li><b>Close the app</b> and unplug the radio.</li>
+  </ol>
+
+  <h3 id="pi">MicroBBS, on a Raspberry Pi</h3>
+  <p>Any model works, from the first Pi Zero on. Raspberry Pi OS Lite is enough.</p>
+  <ol class="steps">
+    <li><b>Plug the radio into the Pi</b> and check that it shows up.
+<pre>ls /dev/ttyACM* /dev/ttyUSB*</pre>You should see <code>/dev/ttyACM0</code>. If it has another name, set it as shown under “Settings”.</li>
+    <li><b>Pick the right file.</b> Run this, and use <code>microbbs-arm64</code> if it says aarch64. For anything else, use <code>microbbs-armv6</code>.
+<pre>uname -m</pre></li>
+    <li><b>Install it.</b> If you need the other file, change the name in the first and fourth lines.
+<pre>curl -fLO https://github.com/meshbbs/meshbbs-micro/releases/latest/download/microbbs-armv6
+curl -fLO https://github.com/meshbbs/meshbbs-micro/releases/latest/download/microbbs.service
+sudo useradd --system --groups dialout meshbbs
+sudo install -m 755 microbbs-armv6 /usr/local/bin/microbbs
+sudo cp microbbs.service /etc/systemd/system/
+sudo systemctl enable --now microbbs</pre></li>
+    <li><b>Check that it found the radio.</b>
+<pre>sudo -u meshbbs microbbs status</pre></li>
+    <li><b>Say hello.</b> From your phone, message the radio: <code>REGISTER yourname</code>. It answers that you are the sysop.</li>
+  </ol>
+  <p><b>Settings</b> are optional. To change the name, the language or how the radio is connected, download <a href="https://github.com/meshbbs/meshbbs-micro/blob/main/config.example.toml">the example</a>, edit it, save it as <code>/etc/meshbbs/config.toml</code> and restart the board:</p>
+<pre>sudo systemctl restart microbbs</pre>
+  <h4 id="bluetooth">Without a cable</h4>
+  <p>On a Pi with Bluetooth, the radio can stand by a window and the Pi somewhere else in the room. This is new and has not been tried with a real radio yet, so start with USB if you can.</p>
+  <ol class="steps">
+    <li><b>Install the Companion Bluetooth firmware</b> on the radio instead of Companion USB.</li>
+    <li><b>Pair it with the Pi, once.</b> Close the app on your phone first. Use your radio’s own address, which the scan shows next to its name, and its PIN.
+<pre>bluetoothctl
+scan on
+pair F4:12:FA:01:02:03
+disconnect F4:12:FA:01:02:03
+exit</pre></li>
+    <li><b>Put the address in the settings</b> under <code>[radio]</code>, and restart the board.
+<pre>bluetooth = "F4:12:FA:01:02:03"</pre></li>
+  </ol>
+  <h4 id="plugins">Commands of your own</h4>
+  <p>MicroBBS can answer with any small program you give it. Someone sends <code>WEATHER Kraków</code>, the board runs your program with “Kraków” as its input, and what it prints goes back by radio. It can be written in any language, uses no memory while nobody asks, and can’t send anything unasked. Here is one that greets people:</p>
+<pre>#!/bin/sh
+read -r text
+echo "Hello $MESHBBS_USER, you said: $text"</pre>
+  <p>Save it on the Pi as <code>/usr/local/lib/meshbbs/hello</code>, make it executable with <code>chmod 755</code>, and add this to the settings:</p>
+<pre>[plugins.hello]
+run = "/usr/local/lib/meshbbs/hello"
+help = "HELLO &lt;text&gt;"</pre>
+  <p>A plugin can read everything the board can, so only add programs you trust. The <a href="https://github.com/meshbbs/meshbbs-micro#commands-of-your-own">instructions</a> have the details, and a weather plugin to start from.</p>
+
+  <h3 id="nano">NanoBBS</h3>
+  <ol class="steps">
+    <li><b>Move the radio to its place</b> and power it from any USB supply or battery. The very first start can take a minute, while it prepares its storage.</li>
+    <li><b>Say hello.</b> From your phone, message the radio: <code>REGISTER yourname</code>. It answers “Welcome, sysop”.</li>
+  </ol>
+  <p>To change radio settings later, connect with <a href="https://app.meshcore.nz">app.meshcore.nz</a> over USB. The board steps aside for the app, and comes back five minutes after you close it. To remove it, install any firmware from the MeshCore flasher.</p>
+  <p>The radio forgets the time when it loses power. It learns it again from the sysop’s next message.</p>
+  <h4 id="update">Updating it without a cable</h4>
+  <p>This works like the updates of MeshCore’s own repeaters, and needs no internet at the board. You have to be close enough for Wi-Fi.</p>
+  <ol class="steps">
+    <li><b>Download the new version</b> to your phone or laptop: <a href="https://github.com/meshbbs/meshbbs-nano/releases/latest/download/nanobbs-xiao-s3.bin">board</a>, or <a href="https://github.com/meshbbs/meshbbs-nano/releases/latest/download/nanobbs-repeater-xiao-s3.bin">board and repeater</a>.</li>
+    <li><b>Send the board</b> <code>.UP</code>. It opens a Wi-Fi network of its own for ten minutes and answers with a new password, for you alone.</li>
+    <li><b>Join that network,</b> open <code>http://192.168.4.1</code> and choose the file. Leave “Firmware” selected: “Filesystem” would erase the messages.</li>
+  </ol>
+  <p>Messages and settings stay. The radio keeps the old version too, and goes back to it by itself after three minutes if the new one can’t run. A bad update shouldn’t send you up the mast.</p>
+</section>
+
+<section id="commands">
+  <h2>Commands</h2>
+  <p>Send them as messages to the board, in capitals or not. They work on every size, except the last one. MicroBBS has more: send it <code>H</code>.</p>
+  <div class="columns">
+    <table>
+      <caption>For everyone</caption>
+      <tbody>
+        <tr><th scope="row">REGISTER name</th><td>Join</td></tr>
+        <tr><th scope="row">K</th><td>List rooms</td></tr>
+        <tr><th scope="row">C 3</th><td>Enter room 3</td></tr>
+        <tr><th scope="row">N</th><td>Read new messages</td></tr>
+        <tr><th scope="row">G</th><td>Go to the next room with something new</td></tr>
+        <tr><th scope="row">R</th><td>Read back. R 40 starts from number 40</td></tr>
+        <tr><th scope="row">E text</th><td>Post in this room</td></tr>
+        <tr><th scope="row">M</th><td>Open mail. There, E bob text writes to bob</td></tr>
+        <tr><th scope="row">D 12</th><td>Delete your message 12</td></tr>
+        <tr><th scope="row">MESH</th><td>What the radio hears: repeaters and hops</td></tr>
+        <tr><th scope="row">PING</th><td>Check that the board hears you</td></tr>
+      </tbody>
+    </table>
+    <table>
+      <caption>For aides and the sysop</caption>
+      <tbody>
+        <tr><th scope="row">P</th><td>Who is waiting to join</td></tr>
+        <tr><th scope="row">V name</th><td>Let someone in, or back in</td></tr>
+        <tr><th scope="row">BAN name</th><td>Stop answering someone</td></tr>
+        <tr><th scope="row">D 12</th><td>Delete anyone’s post in a room</td></tr>
+        <tr><th scope="row">.A name</th><td>Make someone an aide (sysop only)</td></tr>
+        <tr><th scope="row">.C name</th><td>Create a room (sysop only)</td></tr>
+        <tr><th scope="row">.AD</th><td>Announce the board, so new people can find it (sysop only)</td></tr>
+        <tr><th scope="row">.UP</th><td>Get ready for an update over Wi-Fi (sysop only, NanoBBS in the radio)</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="promises">
+  <h2>Quiet and hard to break</h2>
+  <dl>
+    <div><dt>NanoBBS can’t crash on bad input</dt><dd>It doesn’t compile if any line in it could stop it unexpectedly.</dd></div>
+    <div><dt>It keeps to itself on your Pi</dt><dd>MicroBBS runs as a user of its own and can’t see your files. NanoBBS even gives up the right to open files or start programs.</dd></div>
+    <div><dt>It leaves the channel to people</dt><dd>It transmits only to answer someone, for at most 180 seconds in any hour.</dd></div>
+    <div><dt>It works when the internet doesn’t</dt><dd>NanoBBS never connects to it. MicroBBS does only if you add a command that needs it.</dd></div>
+    <div><dt>It keeps what matters</dt><dd>Pull the plug at any moment and everything already posted is still there.</dd></div>
+    <div><dt>Deleted means deleted</dt><dd>The text is overwritten on the disk. Older backups may still have it.</dd></div>
+    <div><dt>The sysop can’t read your mail over the air</dt><dd>But it is stored unencrypted, so whoever holds the Pi or the radio could. Don’t send secrets.</dd></div>
+  </dl>
+</section>
+</main>
+
+<footer>
+  <p>Free software under the <a href="https://www.gnu.org/licenses/agpl-3.0.html">AGPL 3.0</a>. The source is <a href="https://github.com/meshbbs">on GitHub</a>. An independent project, not part of MeshCore, whose firmware NanoBBS builds on (MIT license). The font is Archivo, under the <a href="font/OFL.txt">Open Font License</a>.</p>
+</footer>
+</body>
+</html>
